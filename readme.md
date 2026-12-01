@@ -1,3 +1,9 @@
+# 2026
+
+| Day                                                | Part One | Part Two |
+|----------------------------------------------------|----------|----------|
+| [Day 1](./src/main/java/aoc/loicb/y2026/Day1.java) | 36.02 ms | 8.203 ms |
+
 # 2025
 
 | Day                                                  | Part One | Part Two |
