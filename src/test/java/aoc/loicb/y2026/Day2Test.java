@@ -37,7 +37,7 @@ class Day2Test {
         );
     }
 
-    private static Stream<Arguments> largestDistanceCaseProvider() {
+    private static Stream<Arguments> getFurthestMovingColourCaseProvider() {
         return Stream.of(
                 Arguments.of("rybryb", 0, 'r'),
                 Arguments.of("ybryb", 0, 'r'),
@@ -73,10 +73,10 @@ class Day2Test {
     }
 
     @ParameterizedTest
-    @MethodSource("largestDistanceCaseProvider")
-    void largestDistance(String program, int position, char expectedColour) {
+    @MethodSource("getFurthestMovingColourCaseProvider")
+    void getFurthestMovingColour(String program, int position, char expectedColour) {
         var day = new Day2();
-        var colour = day.largestDistance(program, position);
+        var colour = day.getFurthestMovingColour(program, position);
         assertEquals(expectedColour, colour);
     }
 }

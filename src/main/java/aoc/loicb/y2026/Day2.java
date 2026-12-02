@@ -3,6 +3,12 @@ package aoc.loicb.y2026;
 import aoc.loicb.Day;
 import aoc.loicb.DayExecutor;
 
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
+
 public class Day2 implements Day<String, Integer> {
     public static void main(String[] args) {
         DayExecutor<String> de = new DayExecutor<>(rawInput -> rawInput);
@@ -20,49 +26,55 @@ public class Day2 implements Day<String, Integer> {
     }
 
     int travelsDistance(char colour, int position) {
-        System.out.println(colour + " " + position);
-        int distance = 1;
-        int newPosition = position + 1;
-        String colours = "roygbv";
-        while (colours.charAt(newPosition % colours.length()) != colour) {
-            newPosition++;
-        }
-        System.out.println((newPosition - position));
-        return newPosition - position;
-//        var distance = switch (colour) {
-//            case 'r' -> 0;
-//            case 'o' -> 1;
-//            case 'y' -> 2;
-//            case 'g' -> 3;
-//            case 'b' -> 4;
-//            case 'v' -> 5;
-//            default -> throw new IllegalStateException("Unexpected value: " + colour);
-//        };
-////        return position + (distance - position) % 6;
-//        return 6 - position + distance;
+        var distance = "roygbv".indexOf(colour);
+        if (distance == position % 6) return 6;
+        return (((distance - position) % 6) + 6) % 6;
     }
 
     @Override
     public Integer partTwo(String input) {
-        return 0;
+        var colourCount = colourCount(input);
+        int position = 0;
+        while (!colourCount.isEmpty()) {
+            char colour = getFurthestMovingColour(colourCount.keySet(), position);
+            var travel = travelsDistance(colour, position);
+            removeColour(colourCount, colour);
+            position += travel;
+        }
+        return position;
     }
 
-    String removeColour(String program, char colour) {
-        return program.substring(0, program.indexOf(colour))
-                + program.substring(program.indexOf(colour) + 1);
+    private Map<Character, Integer> colourCount(String program) {
+        Map<Character, Integer> colourCount = new HashMap<>();
+        for (int i = 0; i < program.length(); i++) {
+            char c = program.charAt(i);
+            var count = colourCount.getOrDefault(c, 0);
+            colourCount.put(c, count + 1);
+        }
+        return colourCount;
     }
 
-    char largestDistance(String program, int position) {
+    private void removeColour(Map<Character, Integer> colourCount, char colour) {
+        colourCount.computeIfPresent(colour, (_, n) -> n == 1 ? null : n - 1);
+    }
+
+    char getFurthestMovingColour(String program, int position) {
+        Set<Character> colours = program.chars()
+                .mapToObj(e -> (char) e)
+                .collect(Collectors.toCollection(HashSet::new));
+        return getFurthestMovingColour(colours, position);
+    }
+
+    private char getFurthestMovingColour(Set<Character> colours, int position) {
         int distance = 0;
-        char colour = program.charAt(0);
-        for (int i = 1; i < program.length(); i++) {
-            var current = travelsDistance(program.charAt(i), position);
+        char output = 'r';
+        for (Character colour : colours) {
+            var current = travelsDistance(colour, position);
             if (current > distance) {
                 distance = current;
-                colour = program.charAt(i);
+                output = colour;
             }
-//            distance = Math.max(distance, travelsDistance(program.charAt(i), position));
         }
-        return colour;
+        return output;
     }
 }
