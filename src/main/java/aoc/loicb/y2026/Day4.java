@@ -4,7 +4,9 @@ import aoc.loicb.Day;
 import aoc.loicb.DayExecutor;
 import aoc.loicb.InputToObjectList;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 public class Day4 implements Day<List<String>, Integer> {
     public static void main(String[] args) {
@@ -19,42 +21,30 @@ public class Day4 implements Day<List<String>, Integer> {
 
     @Override
     public Integer partOne(List<String> input) {
-        System.out.println(input.stream().filter(s -> s.indexOf('?') == -1).toList());
-        return 0;
+        return input.stream().mapToInt(this::countInstructionsPerBarcode).sum();
     }
 
     int countInstructionsPerBarcode(String barcode) {
-        int tortoise = 0;
-        int hare = 0;
-        boolean hasCycle = true;
-        while (hare < barcode.length() && tortoise + 1 < barcode.length()) {
-            tortoise++;
-            hare += 2;
-            if (compareHareAndTortoise(barcode, hare, tortoise)) {
-                for (int i = 0; i < barcode.length() - hare && hasCycle; i++) {
-                    hasCycle = barcode.charAt(tortoise + i) == barcode.charAt(hare + i);
-                }
-                if (hasCycle) {
-                    int entry = 0;
-                    while (barcode.charAt(entry) != barcode.charAt(tortoise)) {
-                        entry++;
-                        tortoise++;
-                    }
-                    System.out.println(entry + " " + tortoise);
-                    return tortoise - entry;
-                }
-            }
+        for (int period = 1; period < barcode.length(); period++) {
+            if (hasCycleOfPeriod(barcode, period)) return period;
         }
-        return barcode.replaceAll("\\?", "").length();
+        return barcode.length();
     }
 
-    boolean compareHareAndTortoise(String barcode, int tortoise, int hare) {
-        if (barcode.charAt(tortoise) == '?' || barcode.charAt(hare) == '?') return true;
-        return barcode.charAt(tortoise) == barcode.charAt(hare);
+    private boolean hasCycleOfPeriod(String barcode, int period) {
+        for (int i = 0; i < period; i++) {
+            Set<Character> colours = new HashSet<>();
+            for (int j = i; j < barcode.length(); j += period) {
+                if (barcode.charAt(j) != '?') colours.add(barcode.charAt(j));
+            }
+            if (colours.size() > 1) return false;
+        }
+        return true;
     }
 
     @Override
     public Integer partTwo(List<String> input) {
-        return 0;
+        var barcode = String.join("", input);
+        return countInstructionsPerBarcode(barcode);
     }
 }

@@ -19,17 +19,6 @@ class Day4Test {
                     "??b?????",
                     "???");
 
-    private static Stream<Arguments> countInstructionsPerBarcodeCaseProvider() {
-        return Stream.of(
-                Arguments.of(0, 3),
-                Arguments.of(1, 2),
-                Arguments.of(2, 5),
-                Arguments.of(3, 4),
-                Arguments.of(4, 1),
-                Arguments.of(5, 1)
-        );
-    }
-
     @Test
     void partOne() {
         var day = new Day4();
@@ -37,15 +26,48 @@ class Day4Test {
         assertEquals(16, instructions);
     }
 
+    private static Stream<Arguments> countInstructionsPerBarcodeCaseProvider() {
+        return Stream.of(
+                Arguments.of("rgbrgbrgbr", 3),
+                Arguments.of("?rv", 2),
+                Arguments.of("o??v???y", 5),
+                Arguments.of("ovyvoovy", 5),
+                Arguments.of("??bg?v??", 4),
+                Arguments.of("??b?????", 1),
+                Arguments.of("???", 1),
+                Arguments.of("bo", 2),
+                Arguments.of("???v?br?", 4)
+        );
+    }
+
     @ParameterizedTest
     @MethodSource("countInstructionsPerBarcodeCaseProvider")
-    void countInstructionsPerBarcode(int barcodeIndex, int expectedInstructions) {
+    void countInstructionsPerBarcode(String barcode, int expectedInstructions) {
         var day = new Day4();
-        var instructions = day.countInstructionsPerBarcode(BARCODES.get(barcodeIndex));
+        day.countInstructionsPerBarcode(barcode);
+        var instructions = day.countInstructionsPerBarcode(barcode);
         assertEquals(expectedInstructions, instructions);
     }
 
     @Test
     void partTwo() {
+        var barcodes = List.of("rro??",
+                "?g",
+                "?g???",
+                "??r?????",
+                "??g?",
+                "??",
+                "yy?v?o",
+                "???v",
+                "b?g??",
+                "?y??v?or",
+                "????r?o",
+                "??",
+                "?????",
+                "?r??v?r");
+        var day = new Day4();
+        var instructions = day.partTwo(barcodes);
+        assertEquals(16, instructions);
+
     }
 }
