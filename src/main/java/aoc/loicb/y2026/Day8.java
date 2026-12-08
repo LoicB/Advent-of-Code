@@ -43,9 +43,23 @@ public class Day8 implements Day<String, String> {
 
     @Override
     public String partTwo(String input) {
-        return null;
+        var config = PasswordConfig.fromString(input);
+        var seed = new StringBuilder(config.seed());
+        var step = 1;
+        long length = seed.length();
+        while (length < config.start() + config.length()) {
+            length += step;
+            extendSeed2(seed, step++);
+        }
+        System.out.println(length);
+        return seed.substring(0, config.length() - 1);
     }
 
+    private void extendSeed2(StringBuilder seed, int stepNumber) {
+        System.out.println(seed.substring(0, stepNumber));
+        seed.append(new StringBuilder(seed.substring(0, stepNumber)).reverse());
+        seed.delete(0, 1);
+    }
 
     record PasswordConfig(String seed, int start, int length) {
         static PasswordConfig fromString(String input) {
